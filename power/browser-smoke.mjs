@@ -42,6 +42,26 @@ try{
  const baseline=await page.evaluate(()=>S.sim30.metrics.health);
  await page.evaluate(()=>{for(let i=0;i<10;i++){S.calendarDay++;strategyDay()}store()});
  assert(await page.evaluate(b=>S.sim30.metrics.health>b&&S.sim30.programs.health.actual===100,baseline));
+ await page.evaluate(()=>{home();S.treasury=5000;S.fac28.oil=4;S.fac28.gas=3;S.fac28.food=2;S.fac28.metal=1;S.fac28.power=0;S.sim30.risk.power=100;render()});
+ await page.locator('[data-risk32="power"]').click();
+ await page.locator('#power-import32').click();
+ assert(await page.evaluate(()=>energy32().shortage===0&&S.sim30.energyImport.units===5));
+ await page.locator('#power-build32').click();
+ assert(await page.evaluate(()=>S.builds.some(b=>b.id==='power')&&panel28==='energy32'));
+ await page.evaluate(()=>{startAlert('market');render()});
+ await page.locator('#crisis-layer [data-alert]').first().click();
+ await page.locator('#crisis-layer').waitFor({state:'hidden'});
+ assert(await page.evaluate(()=>panel28==='energy32'&&!$('overlay').classList.contains('hide')));
+ await page.evaluate(()=>{home();topRoute27('economy');resource26('oil')});
+ await page.locator('#trade-qty26').fill('37');
+ await page.evaluate(()=>{startAlert('health');render()});
+ await page.locator('#crisis-layer [data-alert]').first().click();
+ await page.locator('#crisis-layer').waitFor({state:'hidden'});
+ assert.equal(await page.locator('#trade-qty26').inputValue(),'37','preserved trade quantity');
+ assert(await page.evaluate(()=>ministry27==='economy'&&!$('overlay').classList.contains('hide')));
+ await page.evaluate(()=>{startAlert('health');render();resolveAlert(0,true)});
+ assert.equal(await page.locator('#trade-qty26').inputValue(),'37','expired event preserves screen');
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'energy/risk navigation overflow');
  assert.deepEqual(errors,[],'uncaught browser errors');
  console.log('PASS: mobile home, settings, country selection, pause, parliament vote and law, save/reload, program funding, overflow.');
 }finally{await browser.close()}
