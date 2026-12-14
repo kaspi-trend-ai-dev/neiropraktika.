@@ -24,6 +24,8 @@ jobs:
           node-version: '22'
       - name: Block unapproved public content
         run: node scripts/check-publication.mjs
+      - name: Generate POWER app icons
+        run: node power/build-icons.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
