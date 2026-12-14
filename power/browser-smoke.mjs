@@ -62,6 +62,26 @@ try{
  await page.evaluate(()=>{startAlert('health');render();resolveAlert(0,true)});
  assert.equal(await page.locator('#trade-qty26').inputValue(),'37','expired event preserves screen');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'energy/risk navigation overflow');
+ await page.evaluate(()=>{home();S.treasury=5000;S.sim30.drama.queue=[];S.sim30.drama.cycle=0;S.sim30.drama.next=S.calendarDay;dramaTick33();render()});
+ await page.locator('#crisis-layer').waitFor({state:'visible'});
+ assert(await page.locator('#crisis-layer').innerText().then(s=>s.includes('Граница на грани')));
+ const country=await page.evaluate(()=>S.alert.extra.country);
+ await page.locator('#crisis-layer [data-alert="2"]').click();
+ await page.evaluate(()=>{S.calendarDay+=3;dramaTick33();render()});
+ assert(await page.locator('#crisis-layer').innerText().then(s=>s.includes('Экстренный совет безопасности')));
+ await page.locator('#crisis-layer [data-alert="1"]').click();
+ assert(await page.evaluate(id=>activeWars().some(w=>w.id===id),country));
+ await page.locator('[data-dept="wars"]').click();
+ assert(await page.locator('#overlay').innerText().then(s=>s.includes('Активные конфликты')));
+ await page.evaluate(()=>{S.calendarDay+=4;dramaTick33();render()});
+ await page.locator('#crisis-layer [data-alert="0"]').click();
+ assert(await page.evaluate(id=>!activeWars().some(w=>w.id===id)&&S.archive.some(w=>w.id===id&&w.outcome==='ceasefire'),country));
+ await page.locator('#crisis-layer').waitFor({state:'hidden'});
+ assert(await page.locator('#overlay').isVisible(),'security screen preserved');
+ await page.evaluate(()=>{store()});
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('#resume').click();
+ assert(await page.evaluate(()=>S.sim30.drama.history.some(x=>x.kind==='conflictBrief33')));
  assert.deepEqual(errors,[],'uncaught browser errors');
  console.log('PASS: mobile home, settings, country selection, pause, parliament vote and law, save/reload, program funding, overflow.');
 }finally{await browser.close()}
