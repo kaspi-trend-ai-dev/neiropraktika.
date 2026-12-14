@@ -36,6 +36,9 @@ try{
  assert(await page.evaluate(()=>lawActive31('procure')));
  await page.locator('[data-dept="program30"]').click();
  await page.locator('[data-program30="health:100"]').click();
+ await page.locator("#confirm-policy31").waitFor();
+ assert(await page.evaluate(()=>S.sim30.programs.health.target===50));
+ await page.locator("#confirm-policy31").click();
  const baseline=await page.evaluate(()=>S.sim30.metrics.health);
  await page.evaluate(()=>{for(let i=0;i<10;i++){S.calendarDay++;strategyDay()}store()});
  assert(await page.evaluate(b=>S.sim30.metrics.health>b&&S.sim30.programs.health.actual===100,baseline));
