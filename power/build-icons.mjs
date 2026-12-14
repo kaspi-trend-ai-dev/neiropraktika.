@@ -1,0 +1,9 @@
+import { writeFileSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
+const crc=b=>{let c=0xffffffff;for(const v of b){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0};
+const chunk=(name,data)=>{const t=Buffer.from(name),a=Buffer.alloc(4),z=Buffer.alloc(4);a.writeUInt32BE(data.length);z.writeUInt32BE(crc(Buffer.concat([t,data])));return Buffer.concat([a,t,data,z])};
+const inside=(x,y,p)=>{let yes=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)yes=!yes}return yes};
+const shield=[[.25,.27],[.5,.18],[.75,.27],[.73,.57],[.67,.69],[.5,.82],[.33,.69],[.27,.57]];
+const inner=[[.275,.29],[.5,.205],[.725,.29],[.705,.56],[.65,.675],[.5,.79],[.35,.675],[.295,.56]];
+function pixel(x,y){let t=Math.max(0,1-Math.hypot(x-.35,y-.3));let c=[Math.round(17+29*t),Math.round(39+45*t),Math.round(46+43*t)];if(inside(x,y,shield))c=[222,180,102];if(inside(x,y,inner))c=[25,56,64];const gold=[244,208,135];if(inside(x,y,[[.34,.405],[.5,.30],[.66,.405]]))c=gold;if(x>.34&&x<.66&&y>.42&&y<.445)c=gold;if(x>.34&&x<.66&&y>.60&&y<.63)c=gold;if(x>.32&&x<.68&&y>.64&&y<.665)c=gold;if(y>.45&&y<.60&&[.37,.46,.55,.64].some(a=>Math.abs(x-a)<.018))c=gold;return c}
+for(const n of [180,192,512]){const raw=Buffer.alloc(n*(1+n*3));for(let y=0;y<n;y++)for(let x=0;x<n;x++){let c=[0,0,0];for(const dx of [.25,.75])for(const dy of [.25,.75]){const p=pixel((x+dx)/n,(y+dy)/n);for(let i=0;i<3;i++)c[i]+=p[i]/4}for(let i=0;i<3;i++)raw[y*(1+n*3)+1+x*3+i]=Math.round(c[i])}const h=Buffer.alloc(13);h.writeUInt32BE(n,0);h.writeUInt32BE(n,4);h[8]=8;h[9]=2;writeFileSync(new URL('icon-'+n+'.png',import.meta.url),Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]))}
