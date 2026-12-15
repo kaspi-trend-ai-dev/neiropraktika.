@@ -92,6 +92,16 @@ try{
  assert(await page.evaluate(d=>S.sim30.pacing34.next===d+24&&S.pendingWarReports.length>0,gapStart));
  await page.evaluate(()=>{S.calendarDay++;actionTick();render()});
  await page.locator('#crisis-layer').waitFor({state:'visible'});
+ await page.evaluate(()=>{begin(nationProfile('au'));setSpeed(0);S.treasury=120;S.calendarDay=6;S.storyOpen=true;render()});
+ assert(await page.locator('.speech').innerText().then(s=>s.includes('120 ед.')&&s.includes('безработица')),'budget dilemma contains actual state');
+ assert.equal(await page.locator('.chapter-detail35').count(),3);
+ await page.locator('[data-choice]').filter({hasText:'Увеличить финансирование больниц'}).click();
+ assert(await page.evaluate(()=>S.sim30.programs.health.target===75&&S.slot===4&&S.treasury===120));
+ await page.evaluate(()=>{for(let i=0;i<5;i++){S.calendarDay++;strategyDay()}store()});
+ assert(await page.evaluate(()=>S.sim30.programs.health.actual===75&&budget30().programs.health===6));
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('#resume').click();
+ assert(await page.evaluate(()=>S.sim30.programs.health.target===75),'chapter policy survives reload');
  assert.deepEqual(errors,[],'uncaught browser errors');
  console.log('PASS: mobile home, settings, country selection, pause, parliament vote and law, save/reload, program funding, overflow.');
 }finally{await browser.close()}
