@@ -82,6 +82,16 @@ try{
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('#resume').click();
  assert(await page.evaluate(()=>S.sim30.drama.history.some(x=>x.kind==='conflictBrief33')));
+ await page.evaluate(()=>{home();S.treasury=5000;S.relations.uz.interest=2;S.queue.unshift({kind:'ultimatum',id:'uz',due:S.day});S.slot=4;S.storyOpen=true;render()});
+ assert(await page.locator('.speech').innerText().then(s=>s.includes('международном экономическом форуме')&&s.includes('50 ед.')),'concrete diplomatic demand');
+ await page.evaluate(()=>{home();S.election.next=S.calendarDay+180;S.sim30.drama.queue=[];S.sim30.drama.next=S.calendarDay;S.sim30.pacing34.next=S.calendarDay;actionTick();render()});
+ await page.locator('#crisis-layer [data-alert]').first().click();
+ const gapStart=await page.evaluate(()=>S.calendarDay);
+ await page.evaluate(()=>{S.pendingWarReports.push({title:'Доклад',label:'Итог',body:'Тест'});for(let i=0;i<23;i++){S.calendarDay++;actionTick();if(S.alert)throw Error('Emergency cooldown violated')}render()});
+ assert(await page.locator('#crisis-layer').isHidden(),'no repeated emergency');
+ assert(await page.evaluate(d=>S.sim30.pacing34.next===d+24&&S.pendingWarReports.length>0,gapStart));
+ await page.evaluate(()=>{S.calendarDay++;actionTick();render()});
+ await page.locator('#crisis-layer').waitFor({state:'visible'});
  assert.deepEqual(errors,[],'uncaught browser errors');
  console.log('PASS: mobile home, settings, country selection, pause, parliament vote and law, save/reload, program funding, overflow.');
 }finally{await browser.close()}
